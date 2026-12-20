@@ -1,0 +1,53 @@
+name: Something isn't working
+description: Tell us what went wrong in Waqt.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Waqt version
+      description: Right-click the tray icon and choose About Waqt.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Prayer times or the adhan
+        - The notch, pill or prayer reminder
+        - Media
+        - Water
+        - Performance
+        - Settings window
+        - Installer or startup
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    validations:
+      required: true
+    attributes:
+      label: What happened, and what did you expect?
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Open Settings
+        2. ...
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or a debug log
+      description: |
+        Screenshots help a lot. For clicks that misbehave, start Waqt with the
+        environment variable WAQT_DEBUG=1 and attach debug.log from
+        %APPDATA%\Waqt. It records clicks and window events only.

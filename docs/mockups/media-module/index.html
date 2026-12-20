@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media module, five directions</title>
+<!--
+  Mockup only, not app code. Five directions for the Media module in the
+  open notch, each with a seek slider and with shuffle and repeat for music
+  apps only. Drawn at the real panel size (520 x 176 DIP under the tab bar)
+  with the bundled Outfit and Manrope fonts. Icons are lucide stand-ins for
+  the Segoe Fluent glyphs the app uses. Track names and artwork are sample data.
+  Render with: node docs/mockups/media-module/render.mjs
+-->
+<style>
+@font-face { font-family: Outfit; src: url(../../../assets/fonts/Outfit-VariableFont_wght.ttf); font-weight: 100 900; }
+@font-face { font-family: Manrope; src: url(../../../assets/fonts/Manrope-VariableFont_wght.ttf); font-weight: 200 800; }
+
+:root {
+  --page: #141415;
+  --card: #19191b;
+  --notch: #000;
+  --raised: #1b221d;
+  --text: #f5f7f5;
+  --dim: #b0b7b2;
+  --faint: #858c87;
+  --hair: rgba(255,255,255,.08);
+  --lime: #c7f41a;
+  --track: rgba(245,247,245,.14);
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--text); font-family: Manrope, sans-serif; font-weight: 400; -webkit-font-smoothing: antialiased; }
+
+/* A design card: name, one line, three states side by side */
+.design { padding: 40px 48px 48px; width: 1872px; }
+.design + .design { border-top: 1px solid var(--hair); }
+.design h2 { font-family: Outfit; font-weight: 600; font-size: 24px; line-height: 32px; }
+.design h2 span { color: var(--faint); font-weight: 400; margin-right: 12px; font-variant-numeric: tabular-nums; }
+.design p { color: var(--dim); font-size: 15px; line-height: 22px; margin-top: 4px; max-width: 1100px; }
+.states { display: flex; gap: 24px; margin-top: 24px; }
+.state { width: 592px; }
+.state h3 { font-size: 13px; line-height: 20px; color: var(--faint); font-weight: 500; margin-bottom: 8px; }
+
+/* The screen edge the notch hangs from */
+.screen { background: #222524; border-radius: 12px; height: 268px; position: relative; overflow: hidden; }
+.screen::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: rgba(255,255,255,.04); }
+.notch { position: absolute; left: 20px; top: 0; width: 552px; height: 236px; background: var(--notch); border-radius: 0 0 24px 24px; }
+
+/* Tab bar, as the app draws it */
+.tabs { position: absolute; left: 16px; right: 16px; top: 6px; height: 30px; display: flex; align-items: center; gap: 4px; }
+.tab { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: var(--faint); }
+.tab.on { background: rgba(199,244,26,.14); color: var(--lime); }
+.tab svg { width: 16px; height: 16px; }
+.tabs .title { font-family: Outfit; font-weight: 600; font-size: 14px; margin-left: 10px; flex: 1; }
+.tabs .date { font-size: 12px; color: var(--dim); margin-right: 12px; }
+.tabs .clock { font-family: Outfit; font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.content { position: absolute; left: 16px; top: 44px; width: 520px; height: 176px; }
+.content > * { position: absolute; }
+
+/* Shared pieces */
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+svg.f { fill: currentColor; stroke: none; }
+.btn { display: grid; place-items: center; border-radius: 50%; color: var(--text); }
+.btn.play { background: var(--text); color: #000; }
+.btn.play svg { width: 16px; height: 16px; }
+.btn.skip svg { width: 18px; height: 18px; }
+.toggle { width: 32px; height: 32px; display: grid; place-items: center; color: var(--faint); border-radius: 8px; }
+.toggle.on { color: var(--lime); }
+.toggle.on::after { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 2px; background: currentColor; transform: translateY(14px); }
+.toggle { position: absolute; }
+
+.title { font-family: Outfit; font-weight: 600; font-size: 18px; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.by { font-size: 13px; line-height: 20px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { font-size: 12px; line-height: 16px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.meta.now { color: var(--text); }
+
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(245,247,245,.28); }
+.dots i.on { background: var(--text); }
+
+.track { border-radius: 99px; background: var(--track); }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--text); }
+.thumb { position: absolute; border-radius: 50%; background: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.tag { position: absolute; background: var(--raised); border: 1px solid var(--hair); border-radius: 6px; padding: 2px 8px; font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; transform: translateX(-50%); white-space: nowrap; }
+.cursor { position: absolute; width: 14px; height: 20px; z-index: 5; }
+
+/* Artwork, sample covers built in CSS */
+.cover { border-radius: 12px; overflow: hidden; }
+.cover .art { position: absolute; inset: 0; }
+.art.dusk {
+  background:
+    radial-gradient(circle at 50% 63%, #ffe6ad 0 11%, rgba(255,214,150,.0) 11.6%),
+    linear-gradient(180deg, #1f2238 0%, #4a3550 30%, #a3555a 52%, #e59a5d 63%, #f3c784 66%, #2a1f22 66.2%, #17131a 100%);
+}
+.art.dusk::before { content: ""; position: absolute; left: -10%; right: -10%; top: 66%; height: 34%;
+  background: repeating-linear-gradient(180deg, rgba(243,199,132,.18) 0 2px, transparent 2px 7px);
+  -webkit-mask: linear-gradient(180deg, #000, transparent 80%); }
+.art.dusk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
+  background: #0f0d12; clip-path: polygon(0 40%, 18% 10%, 34% 38%, 52% 0, 70% 30%, 86% 12%, 100% 34%, 100% 100%, 0 100%); }
+.art.moon { background: radial-gradient(circle at 70% 20%, rgba(130,150,190,.18), transparent 50%), #0a0e18; }
+.art.moon::before { content: ""; position: absolute; width: 56%; aspect-ratio: 1; left: 22%; top: 22%; border-radius: 50%;
+  background: radial-gradient(circle at 78% 42%, rgba(7,10,18,.94) 0 54%, rgba(7,10,18,0) 60%),
+              radial-gradient(circle at 36% 34%, #e9ecef 0 18%, #c6ccd3 40%, #8d96a3 72%, #5b6472 100%); }
+.art.moon::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 20% 78%, rgba(255,255,255,.7) 0 .6%, transparent .8%),
+              radial-gradient(circle at 84% 70%, rgba(255,255,255,.5) 0 .5%, transparent .7%),
+              radial-gradient(circle at 12% 24%, rgba(255,255,255,.5) 0 .5%, transparent .7%); }
+
+/* Overview */
+.intro { padding: 48px 48px 8px; width: 1872px; }
+.intro h1 { font-family: Outfit; font-weight: 600; font-size: 32px; line-height: 40px; }
+.intro p { color: var(--dim); font-size: 15px; line-height: 22px; margin-top: 8px; max-width: 1180px; }
+</style>
+</head>
+<body>
+<section class="intro" id="intro">
+  <h1>Media module in the open notch, five directions</h1>
+  <p>Each design has a seek slider, and shows shuffle and repeat only when a music app is playing. Browsers and video players get the same layout without them, so the transport buttons never move when you flip between apps. No lyric controls. Drawn at the real panel size with the bundled fonts. Artwork and track names are sample data.</p>
+</section>
+<main id="designs"></main>
+
+<script>
+const I = {
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  drop: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  todo: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  clip: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  cog: '<path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M12 2v2"/><path d="M12 22v-2"/><path d="m17 20.66-1-1.73"/><path d="M11 10.27 7 3.34"/><path d="m20.66 17-1.73-1"/><path d="m3.34 7 1.73 1"/><path d="M14 12h8"/><path d="M2 12h2"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m17 3.34-1 1.73"/><path d="m11 13.73-4 6.93"/>',
+  shuffle: '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  repeat1: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/>',
+};
+const F = {
+  play: '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/>',
+  pause: '<rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/>',
+  prev: '<rect x="3.5" y="5" width="2.5" height="14" rx="1"/><path d="M20 5.9v12.2a1 1 0 0 1-1.55.83L9.3 12.83a1 1 0 0 1 0-1.66l9.15-6.1A1 1 0 0 1 20 5.9Z"/>',
+  next: '<rect x="18" y="5" width="2.5" height="14" rx="1"/><path d="M4 5.9v12.2a1 1 0 0 0 1.55.83l9.15-6.1a1 1 0 0 0 0-1.66L5.55 5.07A1 1 0 0 0 4 5.9Z"/>',
+};
+const line = (k) => `<svg class="i" viewBox="0 0 24 24">${I[k]}</svg>`;
+const fill = (k) => `<svg class="i f" viewBox="0 0 24 24">${F[k]}</svg>`;
+const cursor = (x, y) => `<svg class="cursor" style="left:${x}px;top:${y}px" viewBox="0 0 14 20"><path d="M1 1v15.5l4-3.6 2.6 5.8 2.6-1.1-2.6-5.7H13Z" fill="#fff" stroke="#000" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+
+// Sample data. Two apps are playing, so the source dots show.
+const MUSIC = { kind: 'music', title: 'Northern Light', artist: 'Sami Ellis', album: 'Low Tide', app: 'Spotify', art: 'dusk', at: 102, len: 269, tint: '#e59a5d', tintInk: '#1d1209', dot: 0 };
+const VIDEO = { kind: 'video', title: 'How the Hijri calendar follows the moon', artist: 'Sky Almanac', album: '', app: 'Microsoft Edge', art: 'moon', at: 370, len: 872, tint: '#a9b8cb', tintInk: '#0b1220', dot: 1 };
+const SEEK_TO = 178;
+const t = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const by = (m) => m.album ? `${m.artist} \u00b7 ${m.album}` : m.artist;
+
+const box = (x, y, w, h, extra = '') => `left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}`;
+const cover = (m, x, y, s, r = 12) => `<div class="cover" style="${box(x, y, s, s)}border-radius:${r}px"><div class="art ${m.art}"></div></div>`;
+const dots = (m, cx, y) => `<div class="dots" style="${box(cx - 40, y, 80, 6)}"><i class="${m.dot === 0 ? 'on' : ''}"></i><i class="${m.dot === 1 ? 'on' : ''}"></i></div>`;
+const btn = (kind, x, y, s, style = '') => {
+  const glyph = kind === 'play' ? fill('pause') : fill(kind);
+  return `<div class="btn ${kind === 'play' ? 'play' : 'skip'}" style="${box(x, y, s, s)}${style}">${glyph}</div>`;
+};
+const toggles = (m, sx, sy, rx, ry, repeat = 'repeat', ink = '') => m.kind !== 'music' ? '' :
+  `<div class="toggle on" style="left:${sx}px;top:${sy}px;${ink && `color:${ink}`}">${line('shuffle')}</div>` +
+  `<div class="toggle on" style="left:${rx}px;top:${ry}px;${ink && `color:${ink}`}">${line(repeat)}</div>`;
+
+// A slider: x, y (centre line), width, rest and seek thickness, fill colour.
+function slider(m, seeking, x, cy, w, { rest = 4, active = 6, ink = 'var(--text)', thumb = 'circle', tag = false, tagMono = false } = {}) {
+  const at = seeking ? SEEK_TO : m.at;
+  const frac = at / m.len;
+  const h = seeking ? active : rest;
+  const px = x + w * frac;
+  let out = `<div class="track" style="${box(x, cy - h / 2, w, h)}"><div class="fill" style="width:${Math.max(frac * 100, 1)}%;background:${ink}"></div></div>`;
+  if (thumb === 'diamond') {
+    const s = rest >= 4 ? (seeking ? 16 : 12) : (seeking ? 14 : 10);
+    out += `<div style="${box(px - s / 2, cy - s / 2, s, s)}background:${ink};border-radius:${s / 4}px;transform:rotate(45deg)"></div>`;
+  } else if (seeking && thumb === 'circle') {
+    out += `<div class="thumb" style="${box(px - 7, cy - 7, 14, 14)}"></div>`;
+  }
+  if (seeking && tag) out += `<div class="tag" style="left:${px}px;top:${cy - h / 2 - 30}px">${t(at)}</div>`;
+  if (seeking) out += cursor(px + 3, cy + 2);
+  return out;
+}
+
+const COMBINED = {
+    name: 'Combined',
+    tintTab: true,
+    note: 'The layout and the diamond thumb from Diamond thumb, the rounded slider from Classic, with its times underneath, and the cover colour from Cover colour on everything that had an accent: the slider, the diamond, the play button, shuffle and repeat when on, and the Media tab highlight. The colour is taken from the artwork and brightened when needed so it always reads on black.',
+    draw(m, seeking) {
+      const at = seeking ? SEEK_TO : m.at;
+      return cover(m, 0, 4, 136) + dots(m, 68, 152) +
+        `<div class="title" style="${box(156, 8, 316, 24)}">${m.title}</div>` +
+        `<div class="by" style="${box(156, 34, 316, 20)}">${by(m)} \u00b7 ${m.app}</div>` +
+        slider(m, seeking, 156, 80, 316, { rest: 4, active: 6, ink: m.tint, thumb: 'diamond' }) +
+        `<div class="meta ${seeking ? 'now' : ''}" style="${box(156, 92, 60, 16)}">${t(at)}</div>` +
+        `<div class="meta" style="${box(412, 92, 60, 16)}text-align:right">-${t(m.len - at)}</div>` +
+        btn('prev', 250, 124, 36) + btn('play', 294, 122, 40, `background:${m.tint};color:${m.tintInk}`) + btn('next', 342, 124, 36) +
+        (m.kind === 'music' ? `<div style="${box(484, 24, 1, 104)}background:var(--hair)"></div>` : '') +
+        toggles(m, 492, 32, 492, 92, 'repeat', m.tint);
+    },
+};
+const DESIGNS = [
+  {
+    name: 'Classic',
+    note: 'Closest to today. Cover on the left, the slider under the title with times beneath it, and shuffle and repeat at the two ends of the transport row so they line up with the slider. While seeking the bar thickens, a thumb appears and the elapsed time follows the pointer.',
+    draw(m, seeking) {
+      const at = seeking ? SEEK_TO : m.at;
+      return cover(m, 0, 4, 140) + dots(m, 70, 156) +
+        `<div class="title" style="${box(160, 6, 360, 24)}">${m.title}</div>` +
+        `<div class="by" style="${box(160, 32, 360, 20)}">${by(m)}</div>` +
+        `<div class="meta" style="${box(160, 54, 360, 16)}">${m.app}</div>` +
+        slider(m, seeking, 160, 90, 360) +
+        `<div class="meta ${seeking ? 'now' : ''}" style="${box(160, 100, 60, 16)}">${t(at)}</div>` +
+        `<div class="meta" style="${box(460, 100, 60, 16)}text-align:right">-${t(m.len - at)}</div>` +
+        btn('prev', 280, 130, 36) + btn('play', 320, 128, 40) + btn('next', 364, 130, 36) +
+        toggles(m, 152, 132, 496, 132);
+    },
+  },
+  {
+    name: 'Long timeline',
+    note: 'Everything you press sits in one row beside a smaller cover, which frees the whole bottom of the panel for a full width slider with the times at its ends. The longest track of the five, for precise seeking in long videos and recitations. A time tag rides above the thumb while seeking.',
+    draw(m, seeking) {
+      const at = seeking ? SEEK_TO : m.at;
+      return cover(m, 0, 4, 76, 10) + dots(m, 38, 92) +
+        `<div class="title" style="${box(92, 8, 212, 24)}">${m.title}</div>` +
+        `<div class="by" style="${box(92, 34, 212, 20)}">${by(m)}</div>` +
+        `<div class="meta" style="${box(92, 56, 212, 16)}">${m.app}</div>` +
+        toggles(m, 312, 26, 488, 26) +
+        btn('prev', 352, 24, 36) + btn('play', 396, 22, 40) + btn('next', 444, 24, 36) +
+        `<div class="meta ${seeking ? 'now' : ''}" style="${box(0, 136, 44, 16)}">${t(at)}</div>` +
+        slider(m, seeking, 52, 144, 416, { ink: 'var(--lime)', tag: true }) +
+        `<div class="meta" style="${box(476, 136, 44, 16)}text-align:right">-${t(m.len - at)}</div>`;
+    },
+  },
+  {
+    name: 'Cover colour',
+    note: 'The artwork is the one rich thing on the panel, so its main colour carries into the slider and the play button. The app name and the shuffle and repeat toggles share the top line. Everything else stays grey. The colour changes with each song or video.',
+    draw(m, seeking) {
+      const at = seeking ? SEEK_TO : m.at;
+      return cover(m, 0, 0, 152, 14) + dots(m, 76, 164) +
+        `<div class="meta" style="${box(172, 8, 200, 16)}">${m.app}</div>` +
+        toggles(m, 448, 0, 488, 0) +
+        `<div class="title" style="${box(172, 40, 348, 26)}font-size:20px;line-height:26px">${m.title}</div>` +
+        `<div class="by" style="${box(172, 68, 348, 20)}">${by(m)}</div>` +
+        slider(m, seeking, 172, 108, 348, { rest: 6, active: 8, ink: m.tint }) +
+        `<div class="meta ${seeking ? 'now' : ''}" style="${box(172, 118, 60, 16)}">${t(at)}</div>` +
+        `<div class="meta" style="${box(460, 118, 60, 16)}text-align:right">-${t(m.len - at)}</div>` +
+        btn('prev', 164, 138, 36) + btn('play', 208, 136, 40, `background:${m.tint};color:${m.tintInk}`) + btn('next', 256, 138, 36);
+    },
+  },
+  {
+    name: 'Edge slider',
+    note: 'The slider is the bottom edge of the panel itself, a thin line at rest that grows when the pointer reaches it, with a time tag above. The times move up beside the title, and the transport gets bigger buttons on the right with shuffle and repeat under the skip buttons. Shown with repeat one.',
+    draw(m, seeking) {
+      const at = seeking ? SEEK_TO : m.at;
+      return cover(m, 0, 4, 132) + dots(m, 66, 144) +
+        `<div class="title" style="${box(152, 18, 196, 26)}font-size:20px;line-height:26px">${m.title}</div>` +
+        `<div class="by" style="${box(152, 46, 196, 20)}">${by(m)}</div>` +
+        `<div class="meta" style="${box(152, 68, 196, 16)}">${m.app}</div>` +
+        `<div class="meta" style="${box(152, 108, 196, 16)}"><span class="${seeking ? 'meta now' : ''}">${t(at)}</span> / ${t(m.len)}</div>` +
+        btn('prev', 368, 34, 40) + btn('play', 420, 30, 48) + btn('next', 480, 34, 40) +
+        toggles(m, 372, 86, 484, 86, 'repeat1') +
+        slider(m, seeking, 0, 168, 520, { rest: 3, active: 8, thumb: 'none', tag: true });
+    },
+  },
+  {
+    name: 'Diamond thumb',
+    note: 'Uses the rounded diamond from the Waqt mark as an always visible slider thumb on a hairline track, in lime. The times sit above the line, and shuffle and repeat stack in a narrow column on the right edge, clear of the transport. Shown with repeat one.',
+    draw(m, seeking) {
+      const at = seeking ? SEEK_TO : m.at;
+      return cover(m, 0, 4, 136) + dots(m, 68, 152) +
+        `<div class="title" style="${box(156, 8, 316, 24)}">${m.title}</div>` +
+        `<div class="by" style="${box(156, 34, 316, 20)}">${by(m)} \u00b7 ${m.app}</div>` +
+        `<div class="meta ${seeking ? 'now' : ''}" style="${box(156, 70, 60, 16)}">${t(at)}</div>` +
+        `<div class="meta" style="${box(412, 70, 60, 16)}text-align:right">-${t(m.len - at)}</div>` +
+        slider(m, seeking, 156, 96, 316, { rest: 2, active: 4, ink: 'var(--lime)', thumb: 'diamond' }) +
+        btn('prev', 250, 124, 36) + btn('play', 294, 122, 40, 'background:var(--lime)') + btn('next', 342, 124, 36) +
+        (m.kind === 'music' ? `<div style="${box(484, 24, 1, 104)}background:var(--hair)"></div>` : '') +
+        toggles(m, 492, 32, 492, 92, 'repeat1');
+    },
+  },
+];
+
+const tabs = (tint) => `<div class="tabs">
+  ${['moon', 'music', 'drop', 'todo', 'clip', 'pulse', 'cog'].map((k) => k !== 'music' ? `<div class="tab">${line(k)}</div>` :
+    `<div class="tab on" style="${tint ? `background:${tint}24;color:${tint}` : ''}">${line(k)}</div>`).join('')}
+  <div class="title">Media</div><div class="date">Sun 20 Dec</div><div class="clock">12:41</div></div>`;
+const notch = (d, m, seeking) => `<div class="screen"><div class="notch">${tabs(d.tintTab ? m.tint : null)}<div class="content">${d.draw(m, seeking)}</div></div></div>`;
+
+const LIST = location.hash === '#combined' ? [COMBINED] : DESIGNS;
+if (location.hash === '#combined') {
+  document.querySelector('#intro h1').textContent = 'Media module, combined design';
+  document.querySelector('#intro p').textContent = 'Shuffle and repeat show only for music apps, and the transport never moves when you flip between apps. The third state shows a second cover, so you can see the colour follow the artwork. Artwork and track names are sample data.';
+}
+document.getElementById('designs').innerHTML = LIST.map((d, i) => `
+  <section class="design" id="design-${i + 1}">
+    <h2>${LIST.length > 1 ? `<span>${i + 1}</span>` : ""}${d.name}</h2>
+    <p>${d.note}</p>
+    <div class="states">
+      <div class="state"><h3>Music app, shuffle and repeat on</h3>${notch(d, MUSIC, false)}</div>
+      <div class="state"><h3>Seeking</h3>${notch(d, MUSIC, true)}</div>
+      <div class="state"><h3>Browser tab, no shuffle or repeat</h3>${notch(d, VIDEO, false)}</div>
+    </div>
+  </section>`).join('');
+</script>
+</body>
+</html>

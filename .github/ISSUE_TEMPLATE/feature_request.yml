@@ -1,0 +1,19 @@
+name: Idea
+description: Suggest something Waqt could do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would help?
+      description: The moment in your day where Waqt could do more, or get out of the way.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you picture it?
+  - type: textarea
+    id: else
+    attributes:
+      label: Anything else?

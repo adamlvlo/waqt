@@ -1,0 +1,42 @@
+name: build
+
+# Every push to main and every pull request: unit tests, a release build and
+# the built-in self-test, then the exe as a downloadable artifact.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    name: Test and build (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+      - run: cargo test --release
+      - run: cargo build --release
+      - name: Self-test in a scratch data folder
+        run: |
+          $data = Join-Path $env:RUNNER_TEMP 'waqt-data'
+          $report = Join-Path $env:RUNNER_TEMP 'selftest.txt'
+          $env:WAQT_DATA_DIR = $data
+          $env:WAQT_SELFTEST_OUT = $report
+          Start-Process -FilePath target\release\waqt.exe -ArgumentList '--selftest' -Wait
+          $failed = $false
+          foreach ($line in Get-Content $report) {
+            if ($line.StartsWith('FAIL')) { Write-Host "::error::$line"; $failed = $true } else { Write-Host $line }
+          }
+          if ($failed) { exit 1 }
+      - name: Upload waqt.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: waqt
+          path: target/release/waqt.exe

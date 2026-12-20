@@ -1,0 +1,21 @@
+Waqt and your privacy
+
+Waqt keeps everything on this PC. Your settings, location and water log
+are saved in %APPDATA%\Waqt and are never uploaded. What you play is read
+from Windows only to show it in the Media module, and never leaves this
+PC either.
+
+Prayer times are worked out on this PC, and the city list is built in, so
+Waqt works fully offline.
+
+Waqt goes online for one thing only: once a day, unless you turn it off in
+Settings > General, it asks GitHub whether a newer Waqt has been released.
+Nothing about you is sent with that request.
+
+There are no accounts, no analytics and no advertising.
+
+Prayer times are calculated, not taken from a mosque's timetable. They can
+differ from your local mosque by a few minutes, so please check them with
+your mosque and adjust them in Settings > Prayer times if needed.
+
+Full policy: https://github.com/adamlvlo/waqt/blob/main/PRIVACY.md

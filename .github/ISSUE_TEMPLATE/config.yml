@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: User guide
+    url: https://github.com/adamlvlo/waqt/blob/main/docs/USER_GUIDE.md
+    about: How each part of Waqt works.
+  - name: Latest release
+    url: https://github.com/adamlvlo/waqt/releases/latest
+    about: Download the newest installer.

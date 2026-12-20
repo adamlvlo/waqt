@@ -1,0 +1,13 @@
+# cargo-about configuration for THIRD_PARTY_NOTICES.txt.
+# Regenerate with tools/generate_notices.ps1 (or the command in it).
+accepted = [
+    "Apache-2.0",
+    "MIT",
+    "Unlicense",
+    "Zlib",
+    "Unicode-3.0",
+]
+targets = ["x86_64-pc-windows-msvc"]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+private = { ignore = true }
